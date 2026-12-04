@@ -13,6 +13,11 @@ const schema = z.object({
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_SECURE: z.enum(['true','false']).default('false'),
+  RUN_WORKER: z.enum(['true','false']).default('false'),
+  CLIENT_DIST: z.string().optional(),
   MAIL_FROM: z.string().default('TaskBoard <no-reply@taskboard.local>'),
   LOG_LEVEL: z.string().default('info'),
 });

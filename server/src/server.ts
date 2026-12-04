@@ -11,6 +11,8 @@ async function main() {
 
   const server = http.createServer(createApp());
   initSockets(server);
+  // Free hosts give one process: optionally run the email worker inside it.
+  if (env.RUN_WORKER === 'true') await import('./workers/worker');
   server.listen(env.PORT, () => logger.info(`API + WebSocket server listening on :${env.PORT}`));
 }
 

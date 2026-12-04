@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -27,6 +29,13 @@ export function createApp(opts: AppOptions = {}) {
   app.use('/api', router);
   app.use('/api/auth', authLimiter(opts.authLimit ?? 20), authRouter);
   app.use('/api', protectedRouter);
+
+  // Single-container deploy: serve the built React app and fall back to index.html.
+  const dist = env.CLIENT_DIST ? path.resolve(env.CLIENT_DIST) : '';
+  if (dist && fs.existsSync(dist)) {
+    app.use(express.static(dist));
+    app.get(/^\/(?!api|socket\.io).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  }
 
   app.use(notFound);
   app.use(errorHandler);
