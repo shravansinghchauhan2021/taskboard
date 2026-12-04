@@ -1,0 +1,69 @@
+# Full stack, built from the Dockerfiles. One command starts everything:
+#
+#   cp .env.example .env     (then edit the secrets)
+#   docker compose -f docker-compose.prod.yml up --build
+#
+# App:            http://localhost:8080
+# Mailpit inbox:  http://localhost:8025
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: taskboard
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskboard -d taskboard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025"]
+
+  server:
+    build: ./server
+    environment: &server-env
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://taskboard:${POSTGRES_PASSWORD}@postgres:5432/taskboard
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random characters)}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build: ./server
+    command: ["node", "dist/workers/worker.js"]
+    environment: *server-env
+    depends_on:
+      redis: { condition: service_healthy }
+      mailpit: { condition: service_started }
+
+  client:
+    build: ./client
+    ports: ["8080:80"]
+    depends_on:
+      server: { condition: service_healthy }
+
+volumes:
+  pgdata:

@@ -1,0 +1,6 @@
+{
+  "name": "taskboard-loadtests",
+  "private": true,
+  "description": "Load-test scripts (k6 for HTTP, Node for WebSockets)",
+  "dependencies": { "socket.io-client": "^4.8.1" }
+}
