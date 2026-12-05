@@ -183,6 +183,20 @@ export async function createInvite(userId: string, boardId: string, email: strin
   return { token, email: email.trim(), role, expiresAt };
 }
 
+// Pending invitations for the signed-in user's email, shown inside the app.
+export async function myInvites(userEmail: string) {
+  const r = await query(
+    `SELECT i.token, i.role, i.expires_at AS "expiresAt", b.title AS "boardTitle", u.name AS "inviterName"
+       FROM board_invites i
+       JOIN boards b ON b.id = i.board_id
+       JOIN users u ON u.id = i.invited_by
+      WHERE lower(i.email) = lower($1) AND i.accepted_at IS NULL AND i.expires_at > now()
+      ORDER BY i.created_at DESC`,
+    [userEmail],
+  );
+  return r.rows;
+}
+
 export async function getInvite(token: string) {
   const r = await query(
     `SELECT i.email, i.role, i.expires_at AS "expiresAt", i.accepted_at AS "acceptedAt", b.title AS "boardTitle"

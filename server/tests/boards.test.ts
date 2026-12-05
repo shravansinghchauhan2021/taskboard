@@ -149,6 +149,10 @@ describe('access control', () => {
     expect(jobs.some((j) => j.data.to === viewer.email)).toBe(true);
 
     const token = invite.body.token;
+    const pending = await request(app).get('/api/invites').set(bearer(viewer));
+    expect(pending.status).toBe(200);
+    expect(pending.body.map((i: { token: string }) => i.token)).toContain(token);
+    expect((await request(app).get('/api/invites').set(bearer(other))).body).toEqual([]);
     expect((await request(app).post(`/api/invites/${token}/accept`).set(bearer(other))).status).toBe(403);
     expect((await request(app).post(`/api/invites/${token}/accept`).set(bearer(viewer))).status).toBe(200);
     expect((await request(app).post(`/api/invites/${token}/accept`).set(bearer(viewer))).status).toBe(410);

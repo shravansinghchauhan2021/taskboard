@@ -103,6 +103,9 @@ protectedRouter.post('/boards/:boardId/invites', validate(inviteSchema), async (
 });
 
 // invites
+protectedRouter.get('/invites', async (req, res) => {
+  res.json(await boards.myInvites(req.user.email));
+});
 protectedRouter.get('/invites/:token', async (req, res) => {
   res.json(await boards.getInvite(String(req.params.token)));
 });

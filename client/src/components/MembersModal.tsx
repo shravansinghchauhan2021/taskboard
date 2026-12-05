@@ -15,6 +15,8 @@ export default function MembersModal({ board, isOwner, currentUserId, onClose, o
   const [role, setRole] = useState<'EDITOR' | 'VIEWER'>('EDITOR');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [link, setLink] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -26,9 +28,12 @@ export default function MembersModal({ board, isOwner, currentUserId, onClose, o
     e.preventDefault();
     setError('');
     setMessage('');
+    setLink('');
+    setCopied(false);
     try {
-      await api.invite(board.id, email, role);
-      setMessage(`Invitation sent to ${email}`);
+      const inv = await api.invite(board.id, email, role);
+      setLink(`${window.location.origin}/invite/${inv.token}`);
+      setMessage(`Invitation created for ${email}`);
       setEmail('');
     } catch (err) {
       setError(errorMessage(err));
@@ -77,10 +82,22 @@ export default function MembersModal({ board, isOwner, currentUserId, onClose, o
               </select>
               <button className="btn primary">Invite</button>
             </div>
-            <small className="muted">They get an email with a link that expires in 7 days.</small>
+            <small className="muted">They get an email with a link that expires in 7 days. You can also copy the link and send it yourself.</small>
           </form>
         )}
         {message && <div className="success">{message}</div>}
+        {link && (
+          <div className="row" style={{ marginTop: 8 }}>
+            <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Invite link" />
+            <button
+              type="button"
+              className="btn"
+              onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true))}
+            >
+              {copied ? 'Copied' : 'Copy link'}
+            </button>
+          </div>
+        )}
         {error && <div className="error">{error}</div>}
         <button className="icon-btn close" onClick={onClose} aria-label="Close">×</button>
       </div>

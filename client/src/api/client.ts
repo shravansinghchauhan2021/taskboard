@@ -71,6 +71,8 @@ export const api = {
   invite: (id: string, email: string, role: 'EDITOR' | 'VIEWER') =>
     http.post(`/boards/${id}/invites`, { email, role }).then((r) => r.data),
   removeMember: (boardId: string, userId: string) => http.delete(`/boards/${boardId}/members/${userId}`),
+  myInvites: () =>
+    http.get<{ token: string; role: string; boardTitle: string; inviterName: string }[]>('/invites').then((r) => r.data),
   invitePreview: (token: string) =>
     http.get<{ email: string; role: string; boardTitle: string; acceptedAt: string | null }>(`/invites/${token}`).then((r) => r.data),
   acceptInvite: (token: string) => http.post<{ boardId: string }>(`/invites/${token}/accept`).then((r) => r.data),
