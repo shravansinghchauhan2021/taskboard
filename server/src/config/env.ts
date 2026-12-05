@@ -10,7 +10,12 @@ const schema = z.object({
   REDIS_URL: z.string().url(),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  CLIENT_URL: z
+    .string()
+    .trim()
+    .url()
+    .transform((v) => new URL(v).origin) // strips stray slashes/whitespace -> clean CORS origin
+    .default('http://localhost:5173'),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_USER: z.string().optional(),
