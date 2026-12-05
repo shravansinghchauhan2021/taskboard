@@ -116,7 +116,18 @@ k6 run loadtests/http-load.js
 cd loadtests && npm install && node socket-load.js 500
 ```
 
-Results from my machine: _fill in after running (connections, requests/sec, p95 latency)._
+### Results (measured against the live deployment)
+
+Run on 5 Dec 2026 from a home connection in India against the free Render instance (0.1 CPU, 512 MB), so every request includes roughly 340 ms of network round trip.
+
+| Test | Setup | Result |
+|---|---|---|
+| WebSocket fan-out (`socket-load.js`) | 200 concurrent clients on one board, 20 cards created | 4,000 events delivered, p50 373 ms, p95 570 ms; all clients joined in 13.5 s |
+| HTTP read, light load (`http-load-node.js`) | 10 concurrent users, 30 s | 828 requests, 0 failed, p50 340 ms, p95 476 ms |
+| HTTP read, heavy load | 50 concurrent users, 30 s | 0 failed, about 50 req/s (requests queue on the 0.1-CPU free tier) |
+| Redis cache (`cache-bench.js`) | 200-card board, cache miss vs hit | Server processing time p50 7.39 ms to 2.44 ms (67% lower, 3.0x faster); p95 43.2 ms to 4.8 ms |
+
+The cache result uses the `Server-Timing` header (server processing only). End to end, the network round trip hides the difference, which is why the benchmark reports both.
 
 ## API overview
 
