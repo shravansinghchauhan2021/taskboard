@@ -4,7 +4,9 @@ A Trello-style board where every change (a card created, moved or commented on) 
 
 ![CI](https://github.com/shravansinghchauhan2021/taskboard/actions/workflows/ci.yml/badge.svg)
 
-> **Live demo:** _add your deployed URL here_
+> **Live demo:** https://taskboard-7nb7.onrender.com
+>
+> Hosted on Render's free tier (Docker web service, managed PostgreSQL and Redis), so the first request after a period of inactivity can take about 50 seconds while the instance wakes up. Sign up with any email, create a board, then invite a second account from **Members**: the invitation appears on that user's "Your boards" page, and every change syncs live between both windows.
 
 ## Features
 
