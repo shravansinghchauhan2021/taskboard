@@ -162,6 +162,12 @@ export async function createInvite(userId: string, boardId: string, email: strin
   );
   if (existing.rowCount) throw new HttpError(409, 'That person is already on the board');
 
+  // Re-inviting the same email replaces the earlier pending invite instead of piling up duplicates.
+  await query(
+    'DELETE FROM board_invites WHERE board_id = $1 AND lower(email) = lower($2) AND accepted_at IS NULL',
+    [boardId, email.trim()],
+  );
+
   const token = crypto.randomBytes(24).toString('hex');
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   await query(
@@ -191,6 +197,9 @@ export async function myInvites(userEmail: string) {
        JOIN boards b ON b.id = i.board_id
        JOIN users u ON u.id = i.invited_by
       WHERE lower(i.email) = lower($1) AND i.accepted_at IS NULL AND i.expires_at > now()
+        AND NOT EXISTS (
+          SELECT 1 FROM board_members m JOIN users mu ON mu.id = m.user_id
+           WHERE m.board_id = i.board_id AND lower(mu.email) = lower($1))
       ORDER BY i.created_at DESC`,
     [userEmail],
   );
