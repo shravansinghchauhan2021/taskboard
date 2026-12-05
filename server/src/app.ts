@@ -25,7 +25,7 @@ export function createApp(opts: AppOptions = {}) {
   app.use(express.json({ limit: '100kb' }));
   app.use(pinoHttp({ logger, autoLogging: env.NODE_ENV !== 'test' }));
 
-  app.use('/api', apiLimiter(opts.apiLimit ?? 300));
+  app.use('/api', apiLimiter(opts.apiLimit ?? env.API_RATE_LIMIT));
   app.use('/api', router);
   app.use('/api/auth', authLimiter(opts.authLimit ?? 20), authRouter);
   app.use('/api', protectedRouter);

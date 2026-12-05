@@ -21,6 +21,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_SECURE: z.enum(['true','false']).default('false'),
+  API_RATE_LIMIT: z.coerce.number().int().positive().default(300), // requests/min/IP; raise only for load tests
   RUN_WORKER: z.enum(['true','false']).default('false'),
   CLIENT_DIST: z.string().optional(),
   MAIL_FROM: z.string().default('TaskBoard <no-reply@taskboard.local>'),
