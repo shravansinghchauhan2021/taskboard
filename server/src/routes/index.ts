@@ -75,8 +75,14 @@ protectedRouter.post('/boards', validate(boardSchema), async (req, res) => {
   res.status(201).json(await boards.createBoard(req.user.id, req.body.title));
 });
 protectedRouter.get('/boards/:boardId', async (req, res) => {
+  const started = process.hrtime.bigint();
   const { board, role, cacheHit } = await boards.getBoard(String(req.params.boardId), req.user.id);
-  res.set('X-Cache', cacheHit ? 'HIT' : 'MISS').json({ ...board, role });
+  const ms = Number(process.hrtime.bigint() - started) / 1e6;
+  // Server-Timing: how long the server itself spent (excludes network), readable in browser DevTools too.
+  res
+    .set('X-Cache', cacheHit ? 'HIT' : 'MISS')
+    .set('Server-Timing', `app;dur=${ms.toFixed(2)}`)
+    .json({ ...board, role });
 });
 protectedRouter.patch('/boards/:boardId', validate(boardSchema), async (req, res) => {
   res.json(await boards.renameBoard(req.user.id, String(req.params.boardId), req.body.title));
